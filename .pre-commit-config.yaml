@@ -34,7 +34,8 @@ repos:
         exclude: ^docs/
       - id: vendor-guard
         name: vendor-guard
-        entry: vendor-guard --staged vendor/FloorplanToBlender3d
+        # Author-side tool, not in this repo: skip (visibly) on a clone without it.
+        entry: bash -c 'command -v vendor-guard >/dev/null || { echo "vendor-guard not installed - vendored-code check skipped" >&2; exit 0; }; exec vendor-guard --staged vendor/FloorplanToBlender3d'
         language: system
         pass_filenames: false
         always_run: true

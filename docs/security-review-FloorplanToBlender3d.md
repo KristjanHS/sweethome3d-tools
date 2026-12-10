@@ -54,7 +54,7 @@
   that actually holds is isolation: `scripts/sandbox.py` (bwrap `--unshare-all`, so no network; `--clearenv`;
   repo and Python read-only, `/tmp` a private tmpfs, only named scratch dirs writable). Sessions run on WSL
   directly, not in a devcontainer, so nothing else confines upstream code that runs outside it.
-- Enforced by `scripts/upstream_guard.py` (glue scripts exit on a writable repo); the global `upstream-exec-gate` Bash hook covers upstream Python run outside the sandbox.
+- Enforced by `scripts/upstream_guard.py` (glue scripts exit on a writable repo); upstream Python run outside the sandbox is caught only by `upstream-exec-gate`, the author's own global Claude Code hook, which lives outside this repo and is absent from a clone.
   Tripwire, after the fact only: `find vendor -name '*.pyc'` prints nothing; `make test` fails otherwise.
 
 ## Re-run on every pin bump

@@ -84,6 +84,7 @@ test:
 
 # Every target that runs upstream code: refuse a vendor/ tree that drifted from its review.
 vendor-guard:
+	@command -v vendor-guard >/dev/null || { echo "vendor-guard (optional author-side check that $(UPSTREAM) matches its review) is not installed - refusing to run upstream code without it" >&2; exit 1; }
 	vendor-guard $(UPSTREAM)
 
 test-legacy upstream-test convert models probe: vendor-guard

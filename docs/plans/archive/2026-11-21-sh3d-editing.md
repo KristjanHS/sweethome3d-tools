@@ -119,9 +119,9 @@ Refactor-first: skipped — `scripts/sh3d.py` is a new standalone module; no exi
 - Verify: Stage 2.1 command + the falsifier. Done: commit `feat(make): pull/push/validate/inspect/preview NAME= targets`.
 
 ### Stage 4.2 links + README
-- Focus: `README.md`, `.git/info/exclude` (untracked).
+- Focus: `README.md`, the clone-local git exclude file (untracked).
 - `homes/`, `sh3d_src/`, `backups/` are local, untracked here.
-- Create the three local dirs; append `/homes`, `/sh3d_src`, `/backups` to `.git/info/exclude`.
+- Create the three local dirs; append `/homes`, `/sh3d_src`, `/backups` to the clone-local git exclude file.
 - README `## SweetHome3D editing workflow`: spec steps 1–5 with `make … NAME=x`; `sh3d_src` commits via `git -C sh3d_src …`.
 - README also: commit `.sh3d_meta.json` after `push`; close the file in SH3D before `push`; open the path `make push` prints.
 - Falsifier: `git ls-files | grep -E '^(homes|sh3d_src|backups)/' ; test $? -eq 1` and `git status --short` lists none of the three.

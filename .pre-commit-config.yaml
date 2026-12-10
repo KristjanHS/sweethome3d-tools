@@ -32,6 +32,12 @@ repos:
         language: fail
         files: '\.(pdf|png|jpe?g|tiff?|bmp|webp|blend|blend1|dxf|svg)$'
         exclude: ^docs/
+      - id: vendor-guard
+        name: vendor-guard
+        entry: vendor-guard --staged vendor/FloorplanToBlender3d
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: push-gate
         name: make push-gate
         entry: make push-gate

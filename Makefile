@@ -26,7 +26,7 @@ $(error NAME='$(NAME)' must match [A-Za-z0-9_-]+)
 endif
 endif
 
-.PHONY: help sync check whitespace lint fmt test test-legacy audit push-gate setup-hooks pre-commit upstream-test preprocess convert export models probe sh3d-dtd window-lib $(SH3D_CMDS)
+.PHONY: help sync check whitespace lint fmt test test-legacy audit push-gate setup-hooks pre-commit vendor-guard upstream-test preprocess convert export models probe sh3d-dtd window-lib $(SH3D_CMDS)
 
 help:
 	@echo "make sync     - uv sync (locked, all groups) + uv pip check"
@@ -81,6 +81,12 @@ fmt:
 # Legacy Blender/FTB pipeline tests are opt-in: make test-legacy.
 test:
 	@if [ -d tests ]; then uv run pytest -q -m "not blender and not ftb"; else echo "pytest: no tests/ yet"; fi
+
+# Every target that runs upstream code: refuse a vendor/ tree that drifted from its review.
+vendor-guard:
+	vendor-guard $(UPSTREAM)
+
+test-legacy upstream-test convert models probe: vendor-guard
 
 test-legacy:
 	uv run pytest -q -m "blender or ftb"

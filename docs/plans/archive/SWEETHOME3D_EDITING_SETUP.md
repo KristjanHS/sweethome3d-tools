@@ -18,7 +18,7 @@ You are Claude Code working in my existing `floorplan3d` repo. Add a small, reli
 - Never generate a whole home from scratch; only edit homes that were saved by Sweet Home 3D (they contain the needed resources).
 - Never edit while I have the file open in SH3D. Ask me to close it before `push`.
 - Repo is PUBLIC: home files (`sh3d_src/`, `homes/`, `backups/`) never land in it — they stay local, untracked
-  and excluded via `.git/info/exclude` (like `input/`); never upload my plans anywhere.
+  and excluded via the clone-local git exclude file (like `input/`); never upload my plans anywhere.
 - Python-first, reuse the repo's existing venv and Makefile style. Use `lxml` for XML.
 
 ## Layout to add

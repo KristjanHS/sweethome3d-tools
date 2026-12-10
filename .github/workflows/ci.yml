@@ -1,0 +1,17 @@
+name: ci
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true  # pyright resolves FloorplanToBlenderLib from vendor/
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: make sync
+      - run: make check

@@ -23,7 +23,7 @@ make models
 
 ## Tests
 
-`make check` runs the whitespace check, ruff, pyright and pytest. There is no CI; `make setup-hooks` runs the same gate as a pre-push hook.
+`make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync` and `make check` on every push and pull request; `make setup-hooks` runs the same gate as a pre-push hook.
 `vendor-guard` is an optional author-side tool that is not part of this repo: without it the commit hook skips the vendored-code check, and the make targets that run upstream code (`models`, `convert`, `probe`, `upstream-test`, `test-legacy`) refuse to start.
 
 ## Limits

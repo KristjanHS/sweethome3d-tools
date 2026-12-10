@@ -163,6 +163,14 @@ def pytest_unconfigure(config: pytest.Config) -> None:
         _tty = None
 
 
+@pytest.fixture(autouse=True)
+def git_identity(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Auto-pull runs `git commit` in the tests' throwaway repos; a CI runner has no git identity."""
+    for role in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{role}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{role}_EMAIL", "t@t")
+
+
 @pytest.fixture(scope="session")
 def converted(tmp_path_factory: pytest.TempPathFactory) -> Iterator[plans.Floor]:
     blender = shutil.which("blender")

@@ -3,6 +3,10 @@
 Sweet Home 3D tools: git-tracked editing of your 3D home.
 Upstream is pinned at `2da4c95` and was reviewed before use ([security review](docs/security-review-FloorplanToBlender3d.md)); its code runs inside `bwrap --unshare-all`.
 
+![Preview render of a 3D model built from a floor plan](docs/example-model.png)
+
+The preview render that `make models` writes for upstream's sample plan `Images/Examples/example.png` (GPL-3.0, like the `vendor/` submodule), without calibration.
+
 ## Quick start
 
 Needs Linux or WSL, [uv](https://docs.astral.sh/uv/), Python 3.12, Blender 5.2.4 LTS (`blender` on `PATH` or `BLENDER=`) and `bwrap`. SH3D editing also needs the Sweet Home 3D 7.6.1 source zip in `work/sh3d-src/` (fetch command in `NOTES.md`).

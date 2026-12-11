@@ -11,6 +11,8 @@ The preview render that `make models` writes for upstream's sample plan `Images/
 
 Needs Linux or WSL, [uv](https://docs.astral.sh/uv/), Python 3.12, Blender 5.2.4 LTS (`blender` on `PATH` or `BLENDER=`) and `bwrap`. SH3D editing also needs the Sweet Home 3D 7.6.1 source zip in `work/sh3d-src/` (fetch command in `NOTES.md`).
 
+`make models` and `make convert` run upstream code, so they also need `vendor-guard`, a private author-side tool that is not part of this repo; without it they refuse to start. `make sync`, `make preprocess`, `make export`, `make check` and the SH3D editing targets (`make pull`, `make push`, `make validate`, `make walls`) run without it. The full list of targets that need it is under Tests.
+
 ```bash
 git clone --recurse-submodules https://github.com/KristjanHS/sweethome3d-tools
 cd sweethome3d-tools && make sync

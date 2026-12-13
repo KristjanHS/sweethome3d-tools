@@ -26,9 +26,10 @@ $(error NAME='$(NAME)' must match [A-Za-z0-9_-]+)
 endif
 endif
 
-.PHONY: help sync check whitespace lint fmt test test-legacy audit push-gate setup-hooks pre-commit vendor-guard upstream-test preprocess convert export models probe sh3d-dtd window-lib $(SH3D_CMDS)
+.PHONY: help sync check whitespace lint fmt test test-legacy audit push-gate setup-hooks pre-commit vendor-guard upstream-test preprocess convert export models demo probe sh3d-dtd window-lib $(SH3D_CMDS)
 
 help:
+	@echo "make demo     - 3D model of a bundled sample plan -> output/demo/ (no plans.yaml needed)"
 	@echo "make sync     - uv sync (locked, all groups) + uv pip check"
 	@echo "make check    - verification gate (syncwt runs it): whitespace + lint + test"
 	@echo "make lint     - ruff check + ruff format --check + pyright"
@@ -102,6 +103,13 @@ models:
 	@uv run python scripts/pipeline_mk.py --plans $(PLANS) --out work/pipeline.mk
 	@$(MAKE) --no-print-directory -k -f work/pipeline.mk floors BLENDER='$(BLENDER)'; \
 	  uv run python scripts/pipeline_mk.py --plans $(PLANS) --summary
+
+DEMO_PREVIEW := output/demo/demo_UNSCALED_persp.png
+demo:
+	@$(MAKE) --no-print-directory models PLANS=examples/demo.yaml
+	@test -f $(DEMO_PREVIEW)
+	@echo "UNSCALED: the sample has no calibration, so sizes are not real; for your own plan set two points in plans.yaml (see plans.example.yaml)"
+	@echo "preview: $(abspath $(DEMO_PREVIEW))"
 
 export:
 	uv run python scripts/export.py --blender $(BLENDER)

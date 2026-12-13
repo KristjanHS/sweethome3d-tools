@@ -1,0 +1,4 @@
+# `make demo`: upstream's sample plan. No calibration, because its real size is unknown.
+floors:
+  - name: demo
+    pdf: ../vendor/FloorplanToBlender3d/Images/Examples/example.png

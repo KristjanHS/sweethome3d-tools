@@ -16,9 +16,12 @@ Before any target runs upstream code, `make vendor-guard` checks that the submod
 ```bash
 git clone --recurse-submodules https://github.com/KristjanHS/sweethome3d-tools
 cd sweethome3d-tools && make sync
+make demo                          # sample plan -> output/demo/demo_UNSCALED_persp.png
 cp plans.example.yaml plans.yaml   # set each floor's PDF and two calibration points
 make models
 ```
+
+The demo prints `WARNING … outline_cover 0.470 < 0.97`. That is expected, not a failure: windows and doors split the sample's walls into separate pieces, and the number is how much of the drawing the biggest piece spans.
 
 ## What it does
 

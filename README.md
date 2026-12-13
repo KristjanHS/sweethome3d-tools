@@ -42,7 +42,7 @@ make sync
 make demo
 ```
 
-It takes under a minute and prints the path of the preview image, `output/demo/demo_UNSCALED_persp.png`. The 3D files are next to it.
+Clone anywhere except under `/tmp`, which the sandbox hides. The demo takes under a minute and prints the path of the preview image, `output/demo/demo_UNSCALED_persp.png`. The 3D files are next to it.
 
 Two messages are expected:
 
@@ -96,7 +96,7 @@ git -C sh3d_src add myhome && git -C sh3d_src commit -m "myhome: first pull"
 make inspect NAME=myhome           # tables of levels, walls, rooms and furniture
 ```
 
-Edit `sh3d_src/myhome/Home.xml`, then `make validate NAME=myhome` and `make push NAME=myhome` check it and pack it back into `homes/myhome.sh3d`. The old file is kept in `backups/`.
+Edit `sh3d_src/myhome/Home.xml`, then `make validate NAME=myhome` and `make push NAME=myhome` check it and pack it back into `homes/myhome.sh3d`. The old file is kept in `backups/`. Commit in `sh3d_src` after each step: the targets refuse to overwrite uncommitted edits.
 
 `make walls NAME=myhome` draws walls into the gaps between rooms; a re-run replaces only the walls you left unedited. [docs/sweethome3d-workflow.md](docs/sweethome3d-workflow.md) has the full workflow and says when to use the GUI, a `make` target or Claude Code. `make help` lists every target.
 

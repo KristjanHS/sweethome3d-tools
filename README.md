@@ -18,20 +18,24 @@ Linux, or WSL on Windows. Both tools need git, `make` and uv. Only the plan-to-3
 - Blender 5.2.4 LTS, as `blender` on `PATH` or passed as `BLENDER=/path/to/blender` to `make`:
 
 ```bash
-curl -LO https://download.blender.org/release/Blender5.2/blender-5.2.4-linux-x64.tar.xz
-echo "2fd14c50987426897ba60237ee996edf2b4151f4b1a72a460ca20be58c1d2d86  blender-5.2.4-linux-x64.tar.xz" | sha256sum -c
-mkdir -p ~/.local/opt ~/.local/bin
-tar xf blender-5.2.4-linux-x64.tar.xz -C ~/.local/opt
+mkdir -p ~/.local/opt ~/.local/bin &&
+curl -fLO https://download.blender.org/release/Blender5.2/blender-5.2.4-linux-x64.tar.xz &&
+echo "2fd14c50987426897ba60237ee996edf2b4151f4b1a72a460ca20be58c1d2d86  blender-5.2.4-linux-x64.tar.xz" | sha256sum -c &&
+tar xf blender-5.2.4-linux-x64.tar.xz -C ~/.local/opt &&
 ln -s ~/.local/opt/blender-5.2.4-linux-x64/blender ~/.local/bin/blender   # ~/.local/bin must be on PATH
 ```
 
-Ubuntu 23.10 and later block `bwrap` by default ("setting up uid map: Permission denied"). Turn on the AppArmor profile Ubuntu ships for it:
+A minimal or WSL Ubuntu also lacks the libraries Blender loads: `sudo apt install libgl1 libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6`.
+
+Ubuntu 24.04 blocks `bwrap` by default ("setting up uid map: Permission denied"). Turn on the AppArmor profile Ubuntu has for it; newer releases such as 26.04 ship it turned on:
 
 ```bash
 sudo apt install apparmor-profiles
 sudo install -m 644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/
 sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
 ```
+
+The profile applies to every program that uses `bwrap`, and Ubuntu left it off in 24.04 because [some Flatpak apps could not save files with it](https://bugs.launchpad.net/ubuntu/noble/+source/apparmor/+bug/2072811). To undo it, run `sudo apparmor_parser -R /etc/apparmor.d/bwrap-userns-restrict` and delete that file.
 
 ## Try the demo
 
@@ -51,9 +55,10 @@ Two messages are expected:
 
 ## Your own plan
 
-1. Copy the example config and describe your plan in it:
+1. Put your plan in a new `input/` folder, copy the example config and describe the plan in it:
 
    ```bash
+   mkdir -p input                     # then copy your plan there, here as ground.pdf
    cp plans.example.yaml plans.yaml
    ```
 
@@ -66,8 +71,8 @@ Two messages are expected:
    ```
 
    Leave out the example's `calibration` line for now.
-2. Run `make preprocess`. It writes `work/ground_grid.png`: the walls it found, under a red grid with a line every 100 pixels.
-3. Pick two points in that image whose real distance you know, such as two wall corners with a dimension on the plan. Read their pixel positions off the grid and add them, with the distance in metres, under the same floor:
+2. Run `make preprocess`. It writes `work/ground_grid.png`: the walls it found, under a red grid with a line every 100 pixels. The thin black outline around everything is the floor's edge, added by the tool.
+3. Pick two points in that image whose real distance you know. The grid image has no text, so find a dimension on your plan and locate the same two wall corners in the grid image. Read their pixel positions there, not on your original, because the tool resizes plans. Add them, with the distance in metres, under the same floor:
 
    ```yaml
        calibration: { p1: [120, 340], p2: [540, 340], metres: 4.20 }
@@ -77,9 +82,11 @@ Two messages are expected:
 
 What to expect:
 
-- The walls are a starting shell to refine, not a finished model. Doors and windows are not generated on Linux.
+- The walls are a starting shell to refine, not a finished model. Doors and windows are not generated on Linux, and printed arrows or railings can turn into walls.
 - Thick, solid walls work best. If your plan draws walls as thin double lines, trace it in Sweet Home 3D instead.
-- Plan images shrink to an 1800 px long side. Changing `max_side` or `dpi` in `plans.yaml` moves the calibration points, so pick them again.
+- `WARNING … outline_cover` below 0.97 means the walls are in separate pieces, often just because of doors and windows. Compare the grid image with your plan: walls missing there will be missing in the model.
+- `calibration: in ground.blend measure the wall …` is an optional check: measure that wall in Blender and compare it with the length printed.
+- The plan image is at most 1800 px on its long side. Changing `max_side` or `dpi` in `plans.yaml` moves the calibration points, so pick them again.
 
 Your files stay out of git: `plans.yaml`, `input/`, `work/` and `output/` are ignored.
 
@@ -108,7 +115,7 @@ It runs on OpenCV 5 and NumPy 2 only through two local shims ([upstream-pr-candi
 
 ## Tests
 
-`make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync`, `make check` and upstream's own tests in the sandbox (`make upstream-test`) on every push and pull request; `make setup-hooks` runs the same gate as a pre-push hook.
+`make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync`, `make check`, `make vendor-guard` and upstream's own tests in the sandbox (`make upstream-test`) on every push and pull request; `make setup-hooks` runs `make check` as a pre-push hook.
 
 `make vendor-guard` uses `scripts/vendor_check.sh`, or the author's own `vendor-guard` tool where that is installed. You do not need the tool; without it the commit hook skips its vendored-code check.
 

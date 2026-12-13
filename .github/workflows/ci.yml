@@ -18,8 +18,8 @@ jobs:
         run: |
           sudo apt-get update -q
           sudo apt-get install -qy bubblewrap apparmor-profiles
-          sysctl kernel.apparmor_restrict_unprivileged_userns
-          make need-bwrap && echo "starts without the fix" || echo "blocked without the fix"
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1  # the Ubuntu default
+          if make need-bwrap; then echo "bwrap starts without the fix: this step proves nothing" >&2; exit 1; fi
           sudo install -m 644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/
           sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
           make need-bwrap

@@ -90,7 +90,7 @@ vendor-guard:
 
 # Before vendor-guard, so a missing tool is named before any work starts.
 need-blender:
-	@command -v "$(BLENDER)" >/dev/null || { echo "Blender not found: '$(BLENDER)'. Install 5.2.4 LTS (README, Setup), then put it on PATH or pass BLENDER=/path/to/blender" >&2; exit 1; }
+	@command -v "$(BLENDER)" >/dev/null && test ! -d "$(BLENDER)" || { echo "Blender not found: '$(BLENDER)'. Install 5.2.4 LTS (README, Setup), then put it on PATH or pass BLENDER=/path/to/blender" >&2; exit 1; }
 
 need-bwrap:
 	@command -v bwrap >/dev/null || { echo "bwrap not found. Install it: sudo apt install bubblewrap (README, Setup)" >&2; exit 1; }

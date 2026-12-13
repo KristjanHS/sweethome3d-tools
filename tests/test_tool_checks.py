@@ -25,21 +25,30 @@ def tool(path: Path, name: str, body: str) -> None:
 
 @pytest.mark.parametrize("target", ["demo", "models", "convert", "export"])
 def test_missing_blender_is_named_first(tmp_path: Path, target: str):
+    ran = tmp_path / "ran"
+    tool(tmp_path, "uv", f"echo > {ran}")
     r = make(tmp_path, target)
     assert r.returncode != 0
     assert "Blender not found: 'blender'" in r.stderr
-    assert "vendor" not in r.stdout + r.stderr and "uv run" not in r.stdout
+    assert "vendor" not in r.stdout + r.stderr and not ran.exists()
+
+
+def test_blender_folder_is_refused(tmp_path: Path):
+    r = make(tmp_path, "export", f"BLENDER={tmp_path}")
+    assert r.returncode != 0 and "Blender not found" in r.stderr
 
 
 @pytest.mark.parametrize("target", ["demo", "models", "convert"])
 def test_missing_or_blocked_bwrap_is_named_before_upstream_runs(tmp_path: Path, target: str):
+    ran = tmp_path / "ran"
+    tool(tmp_path, "uv", f"echo > {ran}")
     tool(tmp_path, "blender", "exit 0")
     r = make(tmp_path, target)
     assert r.returncode != 0 and "bwrap not found" in r.stderr
     tool(tmp_path, "bwrap", "exit 1")
     r = make(tmp_path, target)
     assert r.returncode != 0 and "cannot start a sandbox" in r.stderr
-    assert "vendor" not in r.stdout + r.stderr and "uv run" not in r.stdout
+    assert "vendor" not in r.stdout + r.stderr and not ran.exists()
 
 
 @pytest.mark.parametrize(

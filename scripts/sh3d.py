@@ -4,6 +4,7 @@ import argparse
 import codecs
 import hashlib
 import html
+import http.client
 import io
 import json
 import math
@@ -403,7 +404,7 @@ def fetch_src(dest: Path, url: str = SRC_ZIP_URL, sha256: str = SRC_ZIP_SHA256) 
         if (got := sha256_file(part)) != sha256:
             raise Sh3dError(f"{url}: sha256 {got} != pinned {sha256} — download discarded")
         part.replace(dest)
-    except OSError as e:
+    except (OSError, http.client.HTTPException) as e:
         raise Sh3dError(f"download failed: {url} ({e})") from e
     finally:
         part.unlink(missing_ok=True)

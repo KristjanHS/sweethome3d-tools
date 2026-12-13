@@ -11,7 +11,7 @@ The preview render that `make models` writes for upstream's sample plan `Images/
 
 Needs Linux or WSL, [uv](https://docs.astral.sh/uv/), Python 3.12, Blender 5.2.4 LTS (`blender` on `PATH` or `BLENDER=`) and `bwrap`. SH3D editing also needs the Sweet Home 3D 7.6.1 source zip in `work/sh3d-src/` (fetch command in `NOTES.md`).
 
-`make models` and `make convert` run upstream code, so they also need `vendor-guard`, a private author-side tool that is not part of this repo; without it they refuse to start. `make sync`, `make preprocess`, `make export`, `make check` and the SH3D editing targets (`make pull`, `make push`, `make validate`, `make walls`) run without it. The full list of targets that need it is under Tests.
+Before any target runs upstream code, `make vendor-guard` checks that the submodule is at the reviewed commit with no changed or extra files; on a mismatch it stops and prints the fix.
 
 ```bash
 git clone --recurse-submodules https://github.com/KristjanHS/sweethome3d-tools
@@ -30,7 +30,7 @@ make models
 ## Tests
 
 `make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync` and `make check` on every push and pull request; `make setup-hooks` runs the same gate as a pre-push hook.
-`vendor-guard` is an optional author-side tool that is not part of this repo: without it the commit hook skips the vendored-code check, and the make targets that run upstream code (`models`, `convert`, `probe`, `upstream-test`, `test-legacy`) refuse to start.
+The make targets that run upstream code (`models`, `convert`, `probe`, `upstream-test`, `test-legacy`) use the author's `vendor-guard` tool for that check when it is installed, and `scripts/vendor_check.sh` otherwise. Without the tool, the commit hook skips its vendored-code check.
 
 ## Limits
 

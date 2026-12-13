@@ -15,3 +15,4 @@ jobs:
       - uses: astral-sh/setup-uv@v6
       - run: make sync
       - run: make check
+      - run: make vendor-guard

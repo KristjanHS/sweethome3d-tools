@@ -27,7 +27,7 @@ ln -s ~/.local/opt/blender-5.2.4-linux-x64/blender ~/.local/bin/blender   # ~/.l
 
 A minimal or WSL Ubuntu also lacks the libraries Blender loads: `sudo apt install libgl1 libxrender1 libxxf86vm1 libxfixes3 libxi6 libxkbcommon0 libsm6`.
 
-Ubuntu 24.04 blocks `bwrap` by default ("setting up uid map: Permission denied"). Turn on the AppArmor profile Ubuntu has for it; newer releases such as 26.04 ship it turned on:
+Ubuntu 24.04 blocks `bwrap` by default ("Failed RTM_NEWADDR: Operation not permitted" or "setting up uid map: Permission denied"). Turn on the AppArmor profile Ubuntu has for it; newer releases such as 26.04 ship it turned on:
 
 ```bash
 sudo apt install apparmor-profiles

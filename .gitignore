@@ -7,3 +7,7 @@
 __pycache__/
 *.blend1
 /plans.yaml
+# own Sweet Home 3D homes; sh3d_src/ is a git repo of its own
+/homes/
+/sh3d_src/
+/backups/

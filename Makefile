@@ -26,7 +26,7 @@ $(error NAME='$(NAME)' must match [A-Za-z0-9_-]+)
 endif
 endif
 
-.PHONY: help sync check whitespace lint fmt test test-legacy audit push-gate setup-hooks pre-commit vendor-guard upstream-test preprocess convert export models demo probe sh3d-dtd window-lib $(SH3D_CMDS)
+.PHONY: help sync check whitespace lint fmt test test-legacy audit push-gate setup-hooks pre-commit vendor-guard need-blender need-bwrap upstream-test preprocess convert export models demo probe sh3d-src sh3d-dtd window-lib $(SH3D_CMDS)
 
 help:
 	@echo "make demo     - 3D model of a bundled sample plan -> output/demo/ (no plans.yaml needed)"
@@ -49,6 +49,7 @@ help:
 	@echo "make add-model NAME=<home> ENTRY=<catalogue id> [LIB=<.sh3f>] - copy a library model into sh3d_src/<home> so push packs it"
 	@echo "make split-level NAME=<home> FROM=<level> NEW=<level> LINE=x=<v>|y=<v> SIDE=+|- ELEV= FT= HEIGHT= [TOL=5] [DRY_RUN=1] - move what lies beyond the line into a new level"
 	@echo "make raise-walls NAME=<home> LEVEL=<level> LINE=x=<v>|y=<v> SIDE=+|- TOP=<abs cm> [TOL=5] [DRY_RUN=1] - walls beyond the line rise to TOP"
+	@echo "make sh3d-src  - download the Sweet Home 3D source zip that sh3d-dtd reads (sha256 pinned)"
 	@echo "make sh3d-dtd  - rebuild work/sh3d/SweetHome3D.dtd from SH3D_SRC_ZIP (validate/push run it)"
 	@echo "make upstream-test - upstream's own tests, sandboxed (no display tests)"
 	@echo "make audit    - uv audit: known vulnerabilities in uv.lock"
@@ -87,6 +88,16 @@ test:
 vendor-guard:
 	@if command -v vendor-guard >/dev/null; then vendor-guard $(UPSTREAM); else scripts/vendor_check.sh $(UPSTREAM); fi
 
+# Before vendor-guard, so a missing tool is named before any work starts.
+need-blender:
+	@command -v "$(BLENDER)" >/dev/null || { echo "Blender not found: '$(BLENDER)'. Install 5.2.4 LTS (README, Setup), then put it on PATH or pass BLENDER=/path/to/blender" >&2; exit 1; }
+
+need-bwrap:
+	@command -v bwrap >/dev/null || { echo "bwrap not found. Install it: sudo apt install bubblewrap (README, Setup)" >&2; exit 1; }
+	@bwrap --unshare-all --ro-bind / / true || { echo "bwrap is installed but cannot start a sandbox. On Ubuntu 24.04 see README, Setup" >&2; exit 1; }
+
+models demo convert export test-legacy: need-blender
+models demo convert probe upstream-test test-legacy: need-bwrap
 test-legacy upstream-test convert models probe: vendor-guard
 
 test-legacy:
@@ -138,6 +149,9 @@ upstream-test:
 audit:
 	uv audit
 
+sh3d-src:
+	$(SH3D) fetch-src --src-zip $(SH3D_SRC_ZIP)
+
 sh3d-dtd:
 	$(SH3D) dtd --src-zip $(SH3D_SRC_ZIP)
 
@@ -169,15 +183,18 @@ split-level:
 raise-walls:
 	$(SH3D_LEVEL) raise-walls $(NAME) $(LEVEL_OPTS) --level '$(LEVEL)' --top '$(TOP)'
 
+# $(call show_path,<shell word>): the Windows path under WSL, the plain path elsewhere.
+show_path = @if command -v wslpath >/dev/null; then wslpath -w $(1); else echo $(1); fi
+
 # SIZES = space-separated <width>x<height>[=<weight><L|R|D>[v|u],...] cm (D = door pair, v = vent, u = blind raised), e.g.
 # SIZES="100x140 200x150=36Dv,164R"; empty = one 100x140 window.
 window-lib:
 	uv run python scripts/sh3d_window.py $(foreach s,$(SIZES),--size $(s)) --preview output/sh3d/coupled-window-preview.png
-	@wslpath -w "$$(realpath output/sh3d/coupled-windows.sh3f)"
+	$(call show_path,"$$(realpath output/sh3d/coupled-windows.sh3f)")
 
 push:
 	$(SH3D) push $(NAME)
-	@wslpath -w "$$(realpath homes)/$(NAME).sh3d"
+	$(call show_path,"$$(realpath homes)/$(NAME).sh3d")
 
 # Pre-push gate. `check` reads the working tree, so require it to BE the pushed commit:
 # clean (untracked included) and the pushed ref == HEAD (PRE_COMMIT_TO_REF set by pre-commit).

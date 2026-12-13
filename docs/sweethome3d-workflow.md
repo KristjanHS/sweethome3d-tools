@@ -45,9 +45,9 @@ flowchart LR
    from the SH3D sources. Commit the edit in `sh3d_src`: every auto-pulling target and `make walls` refuse a dirty tree.
 4. `make push NAME=<home>` repacks the `.sh3d`. It refuses if the GUI saved since the last pull (both sides would
    hold edits), if `Home.xml` fails validation, or if the tree has new files (`make add-model NAME=<home> ENTRY=<id>` copies a furniture-library model in and registers it). It backs up the old file to `backups/`
-   first and prints the Windows path to reopen. Then commit the updated `.sh3d_meta.json` in `sh3d_src`.
+   first and prints the path to reopen. Then commit the updated `.sh3d_meta.json` in `sh3d_src`.
 
-The setup assumes WSL with SH3D running on Windows: `make push` prints the path via `wslpath`.
+SH3D can run on Linux, or on Windows with this repo in WSL: `make push` prints a Windows path under WSL and the plain Linux path elsewhere.
 
 ## Token-efficiency rules for Claude Code
 

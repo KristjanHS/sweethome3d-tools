@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import urllib.request
 import zipfile
 import zlib
 from collections import Counter
@@ -389,9 +390,29 @@ def deterministic_repeat(m: re.Match[str]) -> str:
     return model
 
 
+def fetch_src(dest: Path, url: str = SRC_ZIP_URL, sha256: str = SRC_ZIP_SHA256) -> None:
+    """Download the Sweet Home 3D source zip; only a file matching the pinned sha256 gets the final name."""
+    if dest.is_file() and sha256_file(dest) == sha256:
+        print(f"source zip: already there → {dest}")
+        return
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    part = dest.with_name(f"{dest.name}.part")
+    try:
+        with urllib.request.urlopen(url, timeout=60) as r, part.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        if (got := sha256_file(part)) != sha256:
+            raise Sh3dError(f"{url}: sha256 {got} != pinned {sha256} — download discarded")
+        part.replace(dest)
+    except OSError as e:
+        raise Sh3dError(f"download failed: {url} ({e})") from e
+    finally:
+        part.unlink(missing_ok=True)
+    print(f"source zip: ok → {dest}")
+
+
 def build_dtd(src_zip: Path, out: Path, sha256: str = SRC_ZIP_SHA256) -> None:
     if not src_zip.is_file():
-        raise Sh3dError(f"source zip not found: {src_zip} — fetch it: curl -sSL -o {src_zip} {SRC_ZIP_URL}")
+        raise Sh3dError(f"source zip not found: {src_zip} — fetch it: make sh3d-src")
     if (got := sha256_file(src_zip)) != sha256:
         raise Sh3dError(f"{src_zip}: sha256 {got} != pinned {sha256} — refusing to read it")
     with zipfile.ZipFile(src_zip) as zf:
@@ -784,6 +805,8 @@ def build_parser() -> argparse.ArgumentParser:
     dtd = sub.add_parser("dtd")
     dtd.add_argument("--src-zip", type=Path, default=SRC_ZIP)
     dtd.add_argument("--src-zip-sha256", default=SRC_ZIP_SHA256)
+    fetch = sub.add_parser("fetch-src", help="download the pinned Sweet Home 3D source zip")
+    fetch.add_argument("--src-zip", type=Path, default=SRC_ZIP)
     return parser
 
 
@@ -793,6 +816,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.cmd == "dtd":
             build_dtd(args.src_zip, roots.dtd, args.src_zip_sha256)
+        elif args.cmd == "fetch-src":
+            fetch_src(args.src_zip)
         else:
             check_name(args.name)
             if args.cmd == "pull":

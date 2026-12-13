@@ -278,10 +278,37 @@ def test_dtd_extracts_and_patches(roots: sh3d.Roots, tmp_path: Path) -> None:
         assert loaded.validate(etree.fromstring(doc)) is ok, (n, loaded.error_log)
 
 
-def test_dtd_missing_zip_names_curl(roots: sh3d.Roots, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+def test_dtd_missing_zip_names_the_fetch_target(
+    roots: sh3d.Roots, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     assert run(roots, "dtd", "--src-zip", str(tmp_path / "nope.zip")) == 1
-    assert "curl -sSL -o" in capsys.readouterr().err
+    assert "make sh3d-src" in capsys.readouterr().err
     assert not roots.dtd.exists()
+
+
+def test_fetch_src_keeps_only_a_matching_download(tmp_path: Path) -> None:
+    served, dest = tmp_path / "served.zip", tmp_path / "new" / "src.zip"
+    write_src_zip(served, FAKE_JAVA)
+    with pytest.raises(sh3d.Sh3dError, match="!= pinned"):
+        sh3d.fetch_src(dest, served.as_uri())
+    assert list(dest.parent.iterdir()) == []
+    sh3d.fetch_src(dest, served.as_uri(), sh3d.sha256_file(served))
+    assert dest.read_bytes() == served.read_bytes()
+
+
+def test_fetch_src_replaces_a_corrupt_zip_and_skips_a_good_one(tmp_path: Path) -> None:
+    served, dest = tmp_path / "served.zip", tmp_path / "src.zip"
+    write_src_zip(served, FAKE_JAVA)
+    dest.write_bytes(b"truncated")
+    good = sh3d.sha256_file(served)
+    sh3d.fetch_src(dest, served.as_uri(), good)
+    assert sh3d.sha256_file(dest) == good
+    sh3d.fetch_src(dest, (tmp_path / "gone.zip").as_uri(), good)  # no download: the url does not exist
+
+
+def test_fetch_src_names_the_url_when_the_download_fails(tmp_path: Path) -> None:
+    with pytest.raises(sh3d.Sh3dError, match=r"download failed: .*gone\.zip"):
+        sh3d.fetch_src(tmp_path / "src.zip", (tmp_path / "gone.zip").as_uri())
 
 
 def test_dtd_refuses_unloadable(roots: sh3d.Roots, tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:

@@ -14,5 +14,15 @@ jobs:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v6
       - run: make sync
+      - name: bwrap, with the README's Ubuntu 24.04 fix
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -qy bubblewrap apparmor-profiles
+          sysctl kernel.apparmor_restrict_unprivileged_userns
+          make need-bwrap && echo "starts without the fix" || echo "blocked without the fix"
+          sudo install -m 644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/
+          sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+          make need-bwrap
       - run: make check
       - run: make vendor-guard
+      - run: make upstream-test

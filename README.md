@@ -7,11 +7,33 @@ Upstream is pinned at `2da4c95` and was reviewed before use ([security review](d
 
 The preview render that `make models` writes for upstream's sample plan `Images/Examples/example.png` (GPL-3.0, like the `vendor/` submodule), without calibration.
 
-## Quick start
+## Setup
 
-Needs Linux or WSL, [uv](https://docs.astral.sh/uv/), Python 3.12, Blender 5.2.4 LTS (`blender` on `PATH` or `BLENDER=`) and `bwrap`. SH3D editing also needs the Sweet Home 3D 7.6.1 source zip in `work/sh3d-src/` (fetch command in `NOTES.md`).
+Linux, or WSL on Windows. You need git, `make` and:
+
+- [uv](https://docs.astral.sh/uv/getting-started/installation/). It fetches Python 3.12 itself.
+- `bwrap`: `sudo apt install bubblewrap`.
+- Blender 5.2.4 LTS, as `blender` on `PATH` or passed as `BLENDER=/path/to/blender` to `make`:
+
+```bash
+curl -LO https://download.blender.org/release/Blender5.2/blender-5.2.4-linux-x64.tar.xz
+echo "2fd14c50987426897ba60237ee996edf2b4151f4b1a72a460ca20be58c1d2d86  blender-5.2.4-linux-x64.tar.xz" | sha256sum -c
+mkdir -p ~/.local/opt ~/.local/bin
+tar xf blender-5.2.4-linux-x64.tar.xz -C ~/.local/opt
+ln -s ~/.local/opt/blender-5.2.4-linux-x64/blender ~/.local/bin/blender   # ~/.local/bin must be on PATH
+```
+
+Ubuntu 23.10 and later block `bwrap` by default ("setting up uid map: Permission denied"). Turn on the AppArmor profile Ubuntu ships for it:
+
+```bash
+sudo apt install apparmor-profiles
+sudo install -m 644 /usr/share/apparmor/extra-profiles/bwrap-userns-restrict /etc/apparmor.d/
+sudo apparmor_parser -r /etc/apparmor.d/bwrap-userns-restrict
+```
 
 Before any target runs upstream code, `make vendor-guard` checks that the submodule is at the reviewed commit with no changed or extra files; on a mismatch it stops and prints the fix.
+
+## Quick start
 
 ```bash
 git clone --recurse-submodules https://github.com/KristjanHS/sweethome3d-tools
@@ -32,12 +54,12 @@ The demo prints `WARNING … outline_cover 0.470 < 0.97`. That is expected, not 
 
 ## Tests
 
-`make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync` and `make check` on every push and pull request; `make setup-hooks` runs the same gate as a pre-push hook.
+`make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync`, `make check` and upstream's own tests in the sandbox (`make upstream-test`) on every push and pull request; `make setup-hooks` runs the same gate as a pre-push hook.
 The make targets that run upstream code (`models`, `convert`, `probe`, `upstream-test`, `test-legacy`) use the author's `vendor-guard` tool for that check when it is installed, and `scripts/vendor_check.sh` otherwise. Without the tool, the commit hook skips its vendored-code check.
 
 ## Limits
 
-- Linux or WSL only. The upstream sandbox needs `bwrap`. `make push` and `make window-lib` end in `wslpath -w`, so they exit non-zero outside WSL.
+- Linux or WSL only: the upstream sandbox needs `bwrap`.
 - Upstream runs on OpenCV 5 and NumPy 2 only through 2 local shims ([upstream-pr-candidates.md](docs/upstream-pr-candidates.md)).
 - Plan images shrink to an 1800 px long side unless `max_side` in `plans.yaml` says otherwise.
 

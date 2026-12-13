@@ -1,6 +1,6 @@
 # Make sweethome3d-tools usable by a developer who has only the README
 
-Status: OPEN, not started. Written 2026-12-13 against `9342602`.
+Status: OPEN. Stages 1-4 done; Stage 5 in progress. Written 2026-12-13 against `9342602`.
 
 **Goal:** a stranger clones the repo, installs the listed tools and gets a 3D model from a sample floor
 plan with one command, then repeats it with their own plan.

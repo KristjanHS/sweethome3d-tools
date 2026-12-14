@@ -42,10 +42,11 @@ flowchart LR
    newer than the last pull gets unpacked into `sh3d_src/<home>/` and committed there first. It refuses (and
    overwrites nothing) if the tree has uncommitted or unpushed edits.
 3. Edit `Home.xml` (yourself or via Claude Code), then `make validate NAME=<home>` checks it against the DTD built
-   from the SH3D sources. Commit the edit in `sh3d_src`: every auto-pulling target and `make walls` refuse a dirty tree.
+   from the SH3D sources. Commit the edit in `sh3d_src`: `make walls`, `make split-level` and `make raise-walls` refuse a dirty tree, and so does auto-pull when there is a new GUI save.
 4. `make push NAME=<home>` repacks the `.sh3d`. It refuses if the GUI saved since the last pull (both sides would
-   hold edits), if `Home.xml` fails validation, or if the tree has new files (`make add-model NAME=<home> ENTRY=<id>` copies a furniture-library model in and registers it). It backs up the old file to `backups/`
-   first and prints the path to reopen. Then commit the updated `.sh3d_meta.json` in `sh3d_src`.
+   hold edits), if `Home.xml` fails validation, or if the tree has new files. To add a furniture-library model, use
+   `make add-model NAME=<home> ENTRY=<id>`, which copies it in and registers it. `make push` backs up the old file to
+   `backups/` first and prints the path to reopen. Then commit the updated `.sh3d_meta.json` in `sh3d_src`.
 
 SH3D can run on Linux, or on Windows with this repo in WSL: `make push` prints a Windows path under WSL and the plain Linux path elsewhere.
 

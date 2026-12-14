@@ -5,7 +5,7 @@
 - **Method:** shallow quarantine clone; nothing installed or executed. Scanners: semgrep (`p/python`,
   `p/secrets`, `p/dockerfile`), bandit `-ll`, gitleaks, osv-scanner, trivy image. Manual read of the
   scanner hits and the run path (`main.py`, `FloorplanToBlenderLib/`, `Blender/floorplan_to_3dObject_in_blender.py`,
-  `Blender/blender_export_any.py`; `Testing/` for setup step 2).
+  `Blender/blender_export_any.py`; `Testing/` because `make upstream-test` runs it).
 - **Rule:** only findings on the run path (library → headless Blender) block; everything else is noted.
 
 ## Verdict

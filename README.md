@@ -71,8 +71,8 @@ Two messages are expected:
    ```
 
    Leave out the example's `calibration` line for now.
-2. Run `make preprocess`. It writes `work/ground_grid.png`: the walls it found, under a red grid with a line every 100 pixels. The thin black outline around everything is the floor's edge, added by the tool.
-3. Pick two points in that image whose real distance you know. The grid image has no text, so find a dimension on your plan and locate the same two wall corners in the grid image. Read their pixel positions there, not on your original, because the tool resizes plans. Add them, with the distance in metres, under the same floor:
+2. Run `make preprocess`. It writes `work/ground_grid.png`: the walls it found, under a red grid with a numbered line every 100 pixels. The thin black outline around everything is the floor's edge, added by the tool.
+3. Pick two points in that image whose real distance you know. The grid image drops the plan's own text, so find a dimension on your plan and locate the same two wall corners in the grid image. Read their pixel positions there, not on your original, because the tool resizes plans. Add them, with the distance in metres, under the same floor:
 
    ```yaml
        calibration: { p1: [120, 340], p2: [540, 340], metres: 4.20 }
@@ -105,17 +105,17 @@ make inspect NAME=myhome           # tables of levels, walls, rooms and furnitur
 
 Edit `sh3d_src/myhome/Home.xml`, then `make validate NAME=myhome` and `make push NAME=myhome` check it and pack it back into `homes/myhome.sh3d`. The old file is kept in `backups/`. Commit in `sh3d_src` after each step: the targets refuse to overwrite uncommitted edits.
 
-`make walls NAME=myhome` draws walls into the gaps between rooms; a re-run replaces only the walls you left unedited. [docs/sweethome3d-workflow.md](docs/sweethome3d-workflow.md) has the full workflow and says when to use the GUI, a `make` target or Claude Code. `make help` lists every target.
+`make walls NAME=myhome` draws walls into the gaps between rooms; a re-run replaces only the walls you left unedited. [docs/sweethome3d-workflow.md](docs/sweethome3d-workflow.md) has the full workflow and says when to use the GUI, a `make` target or Claude Code. `make help` lists the targets.
 
 ## How upstream code is run
 
-FloorplanToBlender3d is pinned at `2da4c95` and was reviewed before use ([security review](docs/security-review-FloorplanToBlender3d.md)). Its code runs only inside `bwrap --unshare-all`: no network, and no access to your home directory. Before each run, `make vendor-guard` checks that the submodule is at the reviewed commit with no changed or extra files; on a mismatch it stops and prints the fix.
+FloorplanToBlender3d is pinned at `2da4c95` and was reviewed before use ([security review](docs/security-review-FloorplanToBlender3d.md)). Its code runs only inside `bwrap --unshare-all`: no network, and no access to your home directory beyond this repo, uv's Python and Blender, all read-only. It can write only to a scratch folder under `work/`. Before each run, `make vendor-guard` checks that the submodule is at the reviewed commit with no changed or extra files; on a mismatch it stops and prints the fix.
 
 It runs on OpenCV 5 and NumPy 2 only through two local shims ([upstream-pr-candidates.md](docs/upstream-pr-candidates.md)).
 
 ## Tests
 
-`make check` runs the whitespace check, ruff, pyright and pytest. CI (`ci.yml`) runs `make sync`, `make check`, `make vendor-guard` and upstream's own tests in the sandbox (`make upstream-test`) on every push and pull request; `make setup-hooks` runs `make check` as a pre-push hook.
+`make check` runs the whitespace check, ruff, pyright and pytest. It skips most tests of the plan-to-3D pipeline; `make test-legacy` runs those and needs Blender and `bwrap`. CI (`ci.yml`) runs `make sync`, `make check`, `make vendor-guard` and upstream's own tests in the sandbox (`make upstream-test`) on every push and pull request. `make setup-hooks` installs a commit hook and a pre-push hook that runs `make check`.
 
 `make vendor-guard` uses `scripts/vendor_check.sh`, or the author's own `vendor-guard` tool where that is installed. You do not need the tool; without it the commit hook skips its vendored-code check.
 

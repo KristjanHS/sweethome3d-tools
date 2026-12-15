@@ -1,5 +1,7 @@
 # Upstream PR candidates
 
+None of these has been filed yet: on 2026-12-15, `gh pr list --author @me --repo grebtsew/FloorplanToBlender3d --state all` returned no PRs.
+
 ## grebtsew/FloorplanToBlender3d
 - OpenCV 5 rejects numpy-int point tuples: cast to float in `FloorplanToBlenderLib/calculate.py:25` (shim: `scripts/ftb_generate.py`).
 - NumPy 2 removed `np.int0`: use `np.intp` in `FloorplanToBlenderLib/detect.py:361` (shim: `scripts/ftb_generate.py`).

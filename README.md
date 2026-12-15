@@ -3,11 +3,15 @@
 Two tools for floor plans, usable separately:
 
 1. **Scanned plan to 3D model.** A PDF or image of a floor plan becomes `.blend`, `.glb` and `.obj` files plus a preview image. It wraps [FloorplanToBlender3d](https://github.com/grebtsew/FloorplanToBlender3d).
-2. **Git-tracked editing of a [Sweet Home 3D](https://www.sweethome3d.com/) home.** `make` targets unpack a `.sh3d` file into text, check it, change it and pack it again.
+2. **Git-tracked editing of a [Sweet Home 3D](https://www.sweethome3d.com/) home.** `make` targets unpack a `.sh3d` file into text, check it, change it and pack it again. With the home in git, the Sweet Home 3D GUI and text edits can take turns on it, with history and backups.
+
+Status: works on Linux and WSL, tested in CI; one person maintains it. For anyone with a floor plan as a PDF or image who wants a 3D model, or with a Sweet Home 3D home they want to edit as text.
+
+Built with Claude Code, following the method in [claudeconf](https://github.com/KristjanHS/claudeconf).
 
 ![Preview render of a 3D model built from a floor plan](docs/example-model.png)
 
-This is what `make demo` builds from the sample plan `Images/Examples/example.png` (GPL-3.0, like the `vendor/` submodule).
+This is what `make demo` builds from upstream's sample plan, [`Images/Examples/example.png`](https://github.com/grebtsew/FloorplanToBlender3d/blob/2da4c9532e9866b025c67aee17f87ff7e0b8db98/Images/Examples/example.png) (both GPL-3.0, like the `vendor/` submodule).
 
 ## Setup
 
@@ -109,7 +113,7 @@ Edit `sh3d_src/myhome/Home.xml`, then `make validate NAME=myhome` and `make push
 
 ## How upstream code is run
 
-FloorplanToBlender3d is pinned at `2da4c95` and was reviewed before use ([security review](docs/security-review-FloorplanToBlender3d.md)). Its code runs only inside `bwrap --unshare-all`: no network, and no access to your home directory beyond this repo, uv's Python and Blender, all read-only. It can write only to a scratch folder under `work/`. Before each run, `make vendor-guard` checks that the submodule is at the reviewed commit with no changed or extra files; on a mismatch it stops and prints the fix.
+FloorplanToBlender3d is pinned at `2da4c95` and was reviewed before use. The [security review](docs/security-review-FloorplanToBlender3d.md) rated the source GO with fixes, which this repo applies, and upstream's prebuilt Docker image NO-GO: it was built in 2022 on Ubuntu 18.04, which no longer gets updates, and its scan found 13 critical and 224 high findings. No target here runs the image. Its code runs only inside `bwrap --unshare-all`: no network, and no access to your home directory beyond this repo, uv's Python and Blender, all read-only. It can write only to a scratch folder under `work/`. Before each run, `make vendor-guard` checks that the submodule is at the reviewed commit with no changed or extra files; on a mismatch it stops and prints the fix.
 
 It runs on OpenCV 5 and NumPy 2 only through two local shims ([upstream-pr-candidates.md](docs/upstream-pr-candidates.md)).
 
@@ -118,8 +122,6 @@ It runs on OpenCV 5 and NumPy 2 only through two local shims ([upstream-pr-candi
 `make check` runs the whitespace check, ruff, pyright and pytest. It skips most tests of the plan-to-3D pipeline; `make test-legacy` runs those and needs Blender and `bwrap`. CI (`ci.yml`) runs `make sync`, `make check`, `make vendor-guard` and upstream's own tests in the sandbox (`make upstream-test`) on every push and pull request. `make setup-hooks` installs a commit hook and a pre-push hook that runs `make check`.
 
 `make vendor-guard` uses `scripts/vendor_check.sh`, or the author's own `vendor-guard` tool where that is installed. You do not need the tool; without it the commit hook skips its vendored-code check.
-
-Built with Claude Code, following the method in [claudeconf](https://github.com/KristjanHS/claudeconf).
 
 ## License
 
